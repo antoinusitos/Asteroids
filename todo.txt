@@ -1,0 +1,27 @@
+doing :
+
+
+todo :
+
+-tir-
+spawn projectile
+direction forward
+collision simple
+
+-collisions-
+avec astéroïdes ou limites
+
+-Astéroïdes simples-
+1 seul type au début
+collisions simples
+densité testable
+
+-test-
+1 zone remplie d’astéroïdes
+
+-radar-
+1 type de signal
+direction approximative
+distance approximative
+
+bug :
