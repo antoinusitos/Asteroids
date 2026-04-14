@@ -3,11 +3,6 @@ doing :
 
 todo :
 
--tir-
-spawn projectile
-direction forward
-collision simple
-
 -collisions-
 avec astéroïdes ou limites
 
@@ -15,6 +10,7 @@ avec astéroïdes ou limites
 1 seul type au début
 collisions simples
 densité testable
+mouvement lents
 
 -test-
 1 zone remplie d’astéroïdes

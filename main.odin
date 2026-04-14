@@ -21,7 +21,7 @@ main :: proc() {
 	    zoom = 1
 	}
 
-    cam.position = {WINDOW_WIDTH / 2, WINDOW_HEIGHT / 2}
+    cam.position = {0, 0} //{WINDOW_WIDTH / 2, WINDOW_HEIGHT / 2}
 
     CAMERA_DEATH_ZONE_WIDTH = WINDOW_WIDTH * 0.3
     CAMERA_DEATH_ZONE_HEIGHT = WINDOW_HEIGHT * 0.2
@@ -33,14 +33,12 @@ main :: proc() {
     bullet_sprite = rl.LoadTexture("Assets/PNG/Lasers/laserBlue04.png")
 
     player = entity_create(.player)
-    player.position = {WINDOW_WIDTH / 2, WINDOW_HEIGHT / 2}
+    player.position = {0, 0}
     player.sprite = player_sprite
 
-    for i in 0..<10 {
-        e := entity_create(.asteroid)
-        e.position = {rand.float32_range(0, WINDOW_WIDTH), rand.float32_range(0, WINDOW_HEIGHT)}
-        e.sprite = asteroid_sprite
-    }
+    init_world()
+
+    game_state.current_cell = &game_state.cells[0]
 
 	for !game_state.want_to_quit && !rl.WindowShouldClose() {
 		rl.BeginDrawing()
@@ -54,6 +52,26 @@ main :: proc() {
 	rl.CloseWindow()
 }
 
+init_world :: proc() {
+    for y in 0..<WORLD_CELL_SIDE_SIZE {
+        for x in 0..<WORLD_CELL_SIDE_SIZE {
+            cell := Cell {
+                cell_x = x,
+                cell_y = y
+            }
+
+            for i in 0..<10 {
+                e := entity_create(.asteroid)
+                e.position = {rand.float32_range(f32(x * CELL_SIZE), f32(x * CELL_SIZE) + CELL_SIZE), rand.float32_range(f32(y * CELL_SIZE), f32(y * CELL_SIZE) + CELL_SIZE)}
+                e.sprite = asteroid_sprite
+                append(&cell.entities, e)
+            }
+
+            append(&game_state.cells, cell)
+        }
+    }
+}
+
 update :: proc() {
 	//log_error("update")
 
@@ -62,7 +80,7 @@ update :: proc() {
             continue 
         }
 
-        e.update(&e, rl.GetFrameTime())
+        //e.update(&e, rl.GetFrameTime())
 
         if e.kind == .asteroid {
             if collide(player, &e) == 2 {
@@ -70,6 +88,15 @@ update :: proc() {
             }
         }
     }
+
+    if rl.IsKeyPressed(rl.KeyboardKey.Y) {
+        camera.zoom += 0.5
+    }
+    if rl.IsKeyPressed(rl.KeyboardKey.U) {
+        camera.zoom -= 0.5
+    }
+
+    player.update(player, rl.GetFrameTime())
 
     UpdateCamera(&cam, player.position, rl.GetFrameTime())
 
@@ -100,6 +127,20 @@ UpdateCamera :: proc(cam : ^Camera_Custom, playerPos : rl.Vector2, delta_time : 
         cam.target.y = playerPos.y - CAMERA_DEATH_ZONE_HEIGHT / 2;
     }
 
+    x := math.ceil(player.position.x / 2000) - 1
+    y := math.ceil(player.position.y / 2000) - 1
+
+    log_error("x", x, "y", y)
+
+    if x < 0 {
+        x = 0
+    }
+    if y < 0 {
+        y = 0
+    }
+
+    game_state.current_cell = &game_state.cells[int(y * WORLD_CELL_SIDE_SIZE + x)]
+
     cam.position.x += (cam.target.x - cam.position.x) * smooth * delta_time;
     cam.position.y += (cam.target.y - cam.position.y) * smooth * delta_time;
 }
@@ -111,13 +152,62 @@ draw :: proc() {
 
     rl.BeginMode2D(camera)
 
-    for &e in game_state.entities {
+    rl.DrawRectangle(0, 0, CELL_SIZE, CELL_SIZE, rl.ORANGE)
+
+    for &e in game_state.current_cell.entities {
         if !e.allocated {
             continue 
         }
 
-        e.draw(&e)
+        e.draw(e)
     }
+
+    if game_state.current_cell.cell_x > 0 {
+        for &e in game_state.cells[game_state.current_cell.cell_y * WORLD_CELL_SIDE_SIZE +  game_state.current_cell.cell_x - 1].entities {
+            if !e.allocated {
+                continue 
+            }
+
+            e.draw(e)
+        }
+    }  
+    if game_state.current_cell.cell_x < WORLD_CELL_SIDE_SIZE - 1 {
+        for &e in game_state.cells[game_state.current_cell.cell_y * WORLD_CELL_SIDE_SIZE +  game_state.current_cell.cell_x + 1].entities {
+            if !e.allocated {
+                continue 
+            }
+
+            e.draw(e)
+        }
+    }
+    if game_state.current_cell.cell_y > 0 {
+        for &e in game_state.cells[(game_state.current_cell.cell_y - 1) * WORLD_CELL_SIDE_SIZE +  game_state.current_cell.cell_x].entities {
+            if !e.allocated {
+                continue 
+            }
+
+            e.draw(e)
+        }
+    }  
+    if game_state.current_cell.cell_y < WORLD_CELL_SIDE_SIZE - 1 {
+        for &e in game_state.cells[(game_state.current_cell.cell_y + 1) * WORLD_CELL_SIDE_SIZE +  game_state.current_cell.cell_x].entities {
+            if !e.allocated {
+                continue 
+            }
+
+            e.draw(e)
+        }
+    }
+
+     player.draw(player)
+
+    /*for &e in game_state.entities {
+        if !e.allocated {
+            continue 
+        }
+
+        //e.draw(&e)
+    }*/
 
     rl.EndMode2D()
 

@@ -12,7 +12,10 @@ Game_State :: struct {
 	world_name: string,
 	player_handle: Entity_Handle,
 
-	asteroid : [dynamic]^Entity
+	asteroid : [dynamic]^Entity,
+	cells : [dynamic]Cell,
+	current_cell : ^Cell,
+
 }
 
 Entity :: struct {
@@ -101,6 +104,12 @@ Map_Info :: struct {
     type : string,
     version : string,
     width : int
+}
+
+Cell :: struct {
+	cell_x : int,
+	cell_y : int,
+	entities : [dynamic]^Entity
 }
 
 log_error :: fmt.println
