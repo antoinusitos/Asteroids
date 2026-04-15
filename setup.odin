@@ -32,6 +32,7 @@ entity_create :: proc(kind: Entity_Kind) -> ^Entity {
 		case .player: setup_player(new_entity)
 		case .asteroid: setup_asteroid(new_entity)
 		case .bullet: setup_bullet(new_entity)
+		case .black_hole: setup_black_hole(new_entity)
 	}
 
 	return new_entity
@@ -58,9 +59,9 @@ setup_player :: proc(entity: ^Entity) {
 	entity.color = rl.WHITE
 	entity.speed = 3
 	entity.rotation_speed = 220
-	entity.acceleration = 600
+	entity.acceleration = 100
 	entity.friction = 0.94
-	entity.max_speed = 700
+	entity.max_speed = 400
 	entity.can_shoot = true
 	entity.fire_rate = 0.1
 
@@ -68,7 +69,7 @@ setup_player :: proc(entity: ^Entity) {
 		if rl.IsKeyDown(rl.KeyboardKey.D) {
 			entity.rotation += delta_time * entity.rotation_speed
 		}
-		else if rl.IsKeyDown(rl.KeyboardKey.Q) {
+		else if rl.IsKeyDown(rl.KeyboardKey.A) {
 			entity.rotation -= delta_time * entity.rotation_speed
 		}
 
@@ -83,7 +84,7 @@ setup_player :: proc(entity: ^Entity) {
 
 		entity.forward = {math.cos_f32(angle_rad), math.sin_f32(angle_rad)}
 
-		if rl.IsKeyDown(rl.KeyboardKey.Z) {
+		if rl.IsKeyDown(rl.KeyboardKey.W) {
 			entity.velocity.x += entity.forward.x * entity.acceleration * entity.boost * delta_time
 			entity.velocity.y += entity.forward.y * entity.acceleration * entity.boost * delta_time
 		}
@@ -130,7 +131,7 @@ setup_player :: proc(entity: ^Entity) {
 setup_asteroid :: proc(entity: ^Entity) {
 	entity.kind = .asteroid
 	entity.collision_size = 21
-	entity.color = rl.WHITE
+	entity.color = rl.BROWN
 	entity.speed = 3
 	entity.rotation_speed = 220
 	entity.acceleration = 600
@@ -138,12 +139,14 @@ setup_asteroid :: proc(entity: ^Entity) {
 	entity.max_speed = 700
 
 	entity.update = proc(entity: ^Entity, delta_time : f32) {
-		
+		entity.position.x += entity.velocity.x * delta_time
+	    entity.position.y += entity.velocity.y * delta_time
 	}
 	entity.on_trigger_enter = proc(self : ^Entity, entity_touching: ^Entity) {
 	}
 	entity.draw = proc(entity: ^Entity) {
-		default_draw_based_on_entity_data(entity)
+		//default_draw_based_on_entity_data(entity)
+		rl.DrawCircle(i32(entity.position.x), i32(entity.position.y), entity.size / 2, entity.color)
 	}
 }
 
@@ -179,5 +182,43 @@ setup_bullet :: proc(entity: ^Entity) {
 	}
 	entity.draw = proc(entity: ^Entity) {
 		default_draw_based_on_entity_data(entity)
+	}
+}
+
+setup_black_hole :: proc(entity: ^Entity) {
+	entity.kind = .black_hole
+	entity.collision_size = 750
+	entity.color = rl.PURPLE
+	entity.attraction_force = 300
+
+	entity.update = proc(entity: ^Entity, delta_time : f32) {
+	    for &e in entity.cell.entities {
+			if !e.allocated || e == entity {
+				continue
+			}
+
+			if distance(e.position, entity.position) < math.pow(entity.size / 2, 2)  {
+				if e.kind == .player {
+					e.position = game_state.start_point
+					e.velocity = rl.Vector2(0)
+				}
+				else {
+					entity_destroy(e)
+				}
+			}
+			else if distance(e.position, entity.position) < math.pow(entity.attraction_size / 2, 2) {
+				dir : rl.Vector2 = entity.position - e.position
+				dir = rl.Vector2Normalize(dir)
+				e.velocity += dir * entity.attraction_force * delta_time
+			}
+		}
+	}
+	entity.on_trigger_enter = proc(self : ^Entity, entity_touching: ^Entity) {
+	}
+	entity.draw = proc(entity: ^Entity) {
+		rl.DrawCircle(i32(entity.position.x), i32(entity.position.y), entity.size / 2, entity.color)
+		col := entity.color
+		col.a = 100
+		rl.DrawCircle(i32(entity.position.x), i32(entity.position.y), entity.attraction_size / 2, col)
 	}
 }

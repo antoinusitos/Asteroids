@@ -20,4 +20,10 @@ mouvement lents
 direction approximative
 distance approximative
 
+-biomes-
+trou noir
+ceinture 
+mur
+station
+
 bug :

@@ -375,3 +375,35 @@ collide :: proc(entity_a : ^Entity, entity_b : ^Entity) -> int {
 	}
 	return 0
 }
+
+get_cells_to_render :: proc() -> [dynamic]Cell {
+	cells : [dynamic]Cell
+
+	if game_state.current_cell.cell_x > 0 {
+		append(&cells, game_state.cells[game_state.current_cell.cell_y * WORLD_CELL_SIDE_SIZE +  game_state.current_cell.cell_x - 1])
+    }
+    if game_state.current_cell.cell_x < WORLD_CELL_SIDE_SIZE - 1 {
+        append(&cells, game_state.cells[game_state.current_cell.cell_y * WORLD_CELL_SIDE_SIZE +  game_state.current_cell.cell_x + 1])
+    }
+    if game_state.current_cell.cell_y > 0 {
+		append(&cells, game_state.cells[(game_state.current_cell.cell_y - 1) * WORLD_CELL_SIDE_SIZE +  game_state.current_cell.cell_x])
+    }  
+    if game_state.current_cell.cell_y < WORLD_CELL_SIDE_SIZE - 1 {
+		append(&cells, game_state.cells[(game_state.current_cell.cell_y + 1) * WORLD_CELL_SIDE_SIZE +  game_state.current_cell.cell_x])
+    }
+
+	if game_state.current_cell.cell_x > 0 && game_state.current_cell.cell_y > 0 {
+		append(&cells, game_state.cells[(game_state.current_cell.cell_y - 1)  * WORLD_CELL_SIDE_SIZE +  game_state.current_cell.cell_x - 1])
+    }
+	if game_state.current_cell.cell_x > 0 && game_state.current_cell.cell_y < WORLD_CELL_SIDE_SIZE - 1 {
+		append(&cells, game_state.cells[(game_state.current_cell.cell_y + 1)  * WORLD_CELL_SIDE_SIZE +  game_state.current_cell.cell_x - 1])
+    }
+	if game_state.current_cell.cell_x < WORLD_CELL_SIDE_SIZE - 1 && game_state.current_cell.cell_y > 0 {
+		append(&cells, game_state.cells[(game_state.current_cell.cell_y - 1)  * WORLD_CELL_SIDE_SIZE +  game_state.current_cell.cell_x + 1])
+    }
+	if game_state.current_cell.cell_x < WORLD_CELL_SIDE_SIZE - 1 && game_state.current_cell.cell_y < WORLD_CELL_SIDE_SIZE - 1 {
+		append(&cells, game_state.cells[(game_state.current_cell.cell_y + 1)  * WORLD_CELL_SIDE_SIZE +  game_state.current_cell.cell_x + 1])
+    }
+
+	return cells
+}

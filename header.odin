@@ -16,6 +16,9 @@ Game_State :: struct {
 	cells : [dynamic]Cell,
 	current_cell : ^Cell,
 
+	black_hole : ^Entity,
+	start_point : rl.Vector2
+
 }
 
 Entity :: struct {
@@ -38,6 +41,7 @@ Entity :: struct {
 	max_speed : f32,
 	boost : f32,
 	forward : rl.Vector2,
+	cell : ^Cell,
 
 	//shoot
 	fire_rate : f32,
@@ -47,6 +51,11 @@ Entity :: struct {
 	//bullet
 	life_time : f32,
 	current_life_time : f32,
+
+	//blackhole
+	size : f32, 
+	attraction_size : f32,
+	attraction_force : f32,
 
 	update : proc(^Entity, f32),
 	on_trigger_enter : proc(self : ^Entity, entity_touching: ^Entity),
@@ -63,6 +72,7 @@ Entity_Kind :: enum {
 	player,
 	asteroid,
 	bullet,
+	black_hole,
 }
 
 Camera_Custom :: struct {
