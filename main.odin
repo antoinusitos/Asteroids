@@ -90,11 +90,31 @@ init_world :: proc() {
         }
     }
 
+
     player.cell = &game_state.cells[(WORLD_CELL_SIDE_SIZE / 2) * WORLD_CELL_SIDE_SIZE + (WORLD_CELL_SIDE_SIZE / 2)]
     append(&game_state.cells[0].entities, player)
     game_state.current_cell = player.cell
     player.position = {f32(player.cell.cell_x * CELL_SIZE + CELL_SIZE / 2), f32(player.cell.cell_y * CELL_SIZE + CELL_SIZE / 2)}
     game_state.start_point = player.position
+
+    count := 100 + int(rand.float32_range(0, 10))
+    cell := &game_state.cells[(player.cell.cell_y - 1) * WORLD_CELL_SIDE_SIZE + player.cell.cell_x]
+    pos := generate_ring({f32(cell.cell_x * CELL_SIZE + CELL_SIZE / 2), f32(cell.cell_y * CELL_SIZE + CELL_SIZE / 2)}, 650, 800, count)
+    
+    for e in cell.entities {
+        entity_destroy(e)
+    }
+
+    for i in 0..<count {
+        e := entity_create(.asteroid)
+        e.position = pos[i]
+        e.sprite = asteroid_sprite
+        e.cell = cell
+        e.color = rl.GREEN
+        e.size = 20 + rand.float32_range(0, 40)
+        append(&cell.entities, e)
+    }
+
 }
 
 update :: proc() {
@@ -226,7 +246,6 @@ draw :: proc() {
         e.draw(&e)
     }
 
-    //log_error(game_state.current_cell.cell_x, game_state.current_cell.cell_y)
     for &e in game_state.current_cell.entities {
         if !e.allocated {
             continue 
@@ -255,6 +274,7 @@ draw :: proc() {
     rl.DrawText(fmt.ctprint("Go to x", game_state.black_hole.cell.cell_x, "y", game_state.black_hole.cell.cell_y), 0, 30, 20, rl.GREEN)
 
     rl.DrawText(fmt.ctprint("SPEED :", player.speed), 0, WINDOW_HEIGHT - 30, 20, rl.GREEN)
+    rl.DrawText(fmt.ctprint("pos :", player.position), 0, WINDOW_HEIGHT - 60, 20, rl.GREEN)
 
     rl.EndDrawing()
 }

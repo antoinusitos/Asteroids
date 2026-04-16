@@ -3,6 +3,7 @@ package game
 import "core:log"
 import rl "vendor:raylib"
 import "core:math"
+import "core:math/rand"
 import "core:slice"
 import "core:fmt"
 import "core:os"
@@ -406,4 +407,24 @@ get_cells_to_render :: proc() -> [dynamic]Cell {
     }
 
 	return cells
+}
+
+generate_ring :: proc(center: rl.Vector2, minR, maxR: f32, count: int) -> [dynamic]rl.Vector2 {
+    positions: [dynamic]rl.Vector2
+
+    for i in 0..<count {
+        u := rand.float32()
+        r := math.sqrt(u * (maxR*maxR - minR*minR) + minR*minR)
+
+        theta := rand.float32() * 2.0 * math.PI
+
+        pos := rl.Vector2{
+            center.x + math.cos_f32(theta) * r,
+            center.y + math.sin_f32(theta) * r,
+        }
+
+        append(&positions, pos)
+    }
+
+    return positions
 }
